@@ -6,8 +6,8 @@ from app.routers import auth, decks, study
 
 app = FastAPI(title="AI Flashcards API", docs_url="/api/docs", openapi_url="/api/openapi.json")
 
-# Everything lives under /api: CloudFront sends /api/* to API Gateway and the
-# rest to the static frontend, so both share one origin and need no CORS.
+# Everything lives under /api: Netlify proxies /api/* to API Gateway and serves
+# the static frontend for the rest, so both share one origin and need no CORS.
 api = APIRouter(prefix="/api")
 api.include_router(auth.router)
 api.include_router(decks.router)

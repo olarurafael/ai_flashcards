@@ -63,7 +63,6 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     permissions:
-      id-token: write
       contents: read
     steps:
       - uses: actions/checkout@v4
@@ -76,19 +75,11 @@ jobs:
         run: |
           npm ci
           npm run build
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ vars.AWS_REGION }}
 
-      # Hashed assets are immutable; index.html must always be revalidated.
-      - name: Upload to S3
+      # The static app goes to Netlify's CDN; frontend/public/_redirects proxies /api/* to AWS.
+      - name: Deploy to Netlify
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: |
-          aws s3 sync frontend/dist "s3://${{ vars.FRONTEND_BUCKET }}" --delete \
-            --exclude index.html --cache-control "public, max-age=31536000, immutable"
-          aws s3 cp frontend/dist/index.html "s3://${{ vars.FRONTEND_BUCKET }}/index.html" \
-            --cache-control "no-cache"
-      - name: Invalidate CloudFront
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/index.html" > /dev/null
+          npx --yes netlify-cli@17.38.1 deploy --prod --dir frontend/dist \
+            --site "${{ vars.NETLIFY_SITE }}" --message "${{ github.sha }}"

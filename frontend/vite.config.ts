@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 export default defineConfig({
   plugins: [react()],
   server: {
-    // Same-origin /api in development too, matching CloudFront in production.
+    // Same-origin /api in development too, matching the Netlify proxy in production.
     proxy: { "/api": "http://localhost:8000" },
   },
   test: {

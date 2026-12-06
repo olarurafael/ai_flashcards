@@ -32,7 +32,7 @@ class Settings(BaseSettings):
     openai_model: str = "gpt-6-luna"
 
     # Only needed when the frontend is served from a different origin;
-    # in production CloudFront serves both under one domain.
+    # in production Netlify serves both under one domain.
     cors_origins: list[str] = []
 
     max_input_chars: int = 20_000

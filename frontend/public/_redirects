@@ -1,0 +1,7 @@
+# Netlify routing. /api/* is proxied (status 200, not a redirect) to API Gateway,
+# so the browser only ever talks to this one origin: no CORS, and the auth token
+# never goes to a second domain.
+/api/*  https://ffe3u01p7k.execute-api.eu-central-1.amazonaws.com/api/:splat  200
+
+# Client-side routes like /decks/123 have no file; serve the app shell.
+/*      /index.html  200
