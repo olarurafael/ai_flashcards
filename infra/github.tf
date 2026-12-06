@@ -30,9 +30,12 @@ resource "aws_iam_role" "deploy" {
       Principal = { Federated = local.github_oidc_provider_arn }
       Action    = "sts:AssumeRoleWithWebIdentity"
       Condition = {
-        StringEquals = { "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com" }
-        # Only workflows running on main can deploy.
-        StringLike = { "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:ref:refs/heads/main" }
+        # Jobs that use a GitHub environment present it as their subject instead of the
+        # branch. The production environment only accepts deployments from main.
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:${var.github_repo}:environment:production"
+        }
       }
     }]
   })
